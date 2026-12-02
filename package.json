@@ -23,9 +23,9 @@
     "start": "npm run build && electron .",
     "typecheck": "tsc -p .",
     "test": "npm run build && node tests/make-fixture.mjs && node tests/e2e.mjs",
-    "dist:mac": "npm run build && electron-builder --mac",
-    "dist:mac:arm64": "npm run build && electron-builder --mac --arm64",
-    "dist:mac:x64": "npm run build && electron-builder --mac --x64",
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
+    "dist:mac:arm64": "npm run build && electron-builder --mac --arm64 --publish never",
+    "dist:mac:x64": "npm run build && electron-builder --mac --x64 --publish never",
     "icon": "node scripts/make-icon.mjs",
     "test:electron": "npm run build && node tests/make-fixture.mjs && node tests/electron-smoke.mjs"
   },
