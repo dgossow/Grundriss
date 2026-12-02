@@ -173,9 +173,11 @@ try {
     return Math.abs(s / 2) / window.grundrissApp.ctx.ptPerM ** 2;
   }, room) : 0;
   check(Math.abs(area - 3.635 * 7.27) < 0.01, `Raumfläche ${area.toFixed(2)} m² (erwartet ${(3.635 * 7.27).toFixed(2)})`);
-  const roomName = await page.$('[data-key="name"]');
-  check(!!roomName, 'Raumname im Eigenschaften-Panel editierbar');
-  if (roomName) {
+  // warten, bis das Panel die Auswahl (Raum) zeigt – vorher steht dort die Werkzeug-Voreinstellung
+  await page.waitForFunction(() => document.querySelector('.inspector .insp-section h3')?.textContent === 'Raum');
+  const roomName = page.locator('.inspector [data-key="name"]');
+  check((await roomName.count()) === 1, 'Raumname im Eigenschaften-Panel editierbar');
+  if ((await roomName.count()) === 1) {
     await roomName.fill('Wohnen');
     await roomName.press('Tab');
   }

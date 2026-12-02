@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
@@ -44,7 +44,9 @@ jobs:
         continue-on-error: true
         run: |
           node tests/make-fixture.mjs
-          GRUNDRISS_EXE="$PWD/dist/mac-arm64/Grundriss.app/Contents/MacOS/Grundriss" node tests/electron-smoke.mjs 2>&1 | tee smoke.txt
+          # die zur Rechnerarchitektur passende App starten
+          if [ "$(uname -m)" = "arm64" ]; then APP=dist/mac-arm64; else APP=dist/mac; fi
+          GRUNDRISS_EXE="$PWD/$APP/Grundriss.app/Contents/MacOS/Grundriss" node tests/electron-smoke.mjs 2>&1 | tee smoke.txt
           test "${PIPESTATUS[0]}" -eq 0
 
       - name: Download für Mac mit Apple-Chip
