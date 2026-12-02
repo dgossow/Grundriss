@@ -59,15 +59,15 @@ maßstäblich messen, Grundriss-Elemente mit Parametern einzeichnen und Bereiche
 
 ## Installation auf dem Mac
 
-### Variante A: fertige App von GitHub
+### Variante A: fertige App herunterladen
 
-1. Auf GitHub unter **Actions → „Mac-App bauen“ → Run workflow** den Build starten
-   (der Button erscheint, sobald der Workflow im Haupt-Branch liegt) – oder ein Tag
-   `v1.0.0` pushen.
-2. Nach ein paar Minuten unter dem Lauf das Artefakt **Grundriss-macOS** herunterladen,
-   entpacken und die `.dmg` für deinen Mac öffnen (`arm64` = Apple Silicon M1–M4,
-   `x64` = Intel).
-3. Grundriss in den Programme-Ordner ziehen.
+Unter **[Releases](https://github.com/dgossow/Grundriss/releases/latest)** die passende
+`.dmg` herunterladen (`arm64` = Mac mit Apple-Chip M1–M4, `x64` = Intel), doppelklicken und
+Grundriss in den Programme-Ordner ziehen.
+
+Neue Versionen entstehen automatisch, wenn ein Tag `v…` gepusht wird (Workflow
+„Mac-App bauen“: baut auf macOS, prüft die Signatur, startet die App einmal zum Test und
+legt das Release mit den Download-Dateien an).
 
 ### Variante B: selbst bauen
 
