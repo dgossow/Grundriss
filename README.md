@@ -61,13 +61,19 @@ maßstäblich messen, Grundriss-Elemente mit Parametern einzeichnen und Bereiche
 
 ### Variante A: fertige App herunterladen
 
-Unter **[Releases](https://github.com/dgossow/Grundriss/releases/latest)** die passende
-`.dmg` herunterladen (`arm64` = Mac mit Apple-Chip M1–M4, `x64` = Intel), doppelklicken und
-Grundriss in den Programme-Ordner ziehen.
+Der Workflow „Mac-App bauen“ baut die App bei jedem Push auf einem echten Mac, prüft die
+Signatur und startet sie einmal zum Test. Danach liegen auf der Seite des Laufs unter
+**Actions** zwei Downloads bereit:
 
-Neue Versionen entstehen automatisch, wenn ein Tag `v…` gepusht wird (Workflow
-„Mac-App bauen“: baut auf macOS, prüft die Signatur, startet die App einmal zum Test und
-legt das Release mit den Download-Dateien an).
+- **Grundriss-Mac-Apple-Chip** – für Macs mit M1, M2, M3, M4 …
+- **Grundriss-Mac-Intel** – für Macs mit Intel-Prozessor
+
+Herunterladen, doppelklicken (entpackt die `.dmg`), `.dmg` doppelklicken und Grundriss in den
+Programme-Ordner ziehen.
+
+Für einen dauerhaften Download-Link unter **Releases** ein neues Release anlegen (z. B. Tag
+`v1.0.0`) – der Workflow hängt die `.dmg`-Dateien und eine Installationsanleitung
+automatisch an.
 
 ### Variante B: selbst bauen
 

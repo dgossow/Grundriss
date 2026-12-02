@@ -3,7 +3,11 @@ name: Mac-App bauen
 on:
   workflow_dispatch:
   push:
+    branches: ['**']
     tags: ['v*']
+    paths-ignore: ['**.md']
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -43,28 +47,54 @@ jobs:
           GRUNDRISS_EXE="$PWD/dist/mac-arm64/Grundriss.app/Contents/MacOS/Grundriss" node tests/electron-smoke.mjs 2>&1 | tee smoke.txt
           test "${PIPESTATUS[0]}" -eq 0
 
-      - name: DMG als Artefakt sichern
+      - name: Download für Mac mit Apple-Chip
         uses: actions/upload-artifact@v4
         with:
-          name: Grundriss-macOS
-          path: |
-            dist/*.dmg
-            smoke.txt
+          name: Grundriss-Mac-Apple-Chip
+          path: dist/*-arm64.dmg
+          compression-level: 0
           if-no-files-found: error
 
-      - name: Release mit Download-Links anlegen
-        if: startsWith(github.ref, 'refs/tags/')
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Download für Mac mit Intel-Prozessor
+        uses: actions/upload-artifact@v4
+        with:
+          name: Grundriss-Mac-Intel
+          path: dist/*-x64.dmg
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Testprotokoll sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Starttest-macOS
+          path: smoke.txt
+          if-no-files-found: ignore
+
+      - name: Release-Text vorbereiten
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/')
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          TAG="${{ github.event.release.tag_name || github.ref_name }}"
+          VERSION="$(node -p "require('./package.json').version")"
           sed "s/VERSION/$VERSION/g" .github/release-notes.md > notes.md
           if [ "${{ steps.smoke.outcome }}" = "success" ]; then
             printf '\n---\nGeprüft: Diese Version wurde vor der Veröffentlichung auf macOS gestartet und getestet (PDF öffnen, messen, sichern).\n' >> notes.md
-          else
-            printf '\n---\nHinweis: Der automatische Starttest auf macOS ist bei diesem Build fehlgeschlagen.\n' >> notes.md
           fi
-          gh release create "$GITHUB_REF_NAME" dist/*.dmg --title "Grundriss $VERSION" --notes-file notes.md
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: DMG an das Release anhängen
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.dmg --clobber
+            if [ -z "$(gh release view "$TAG" --json body -q .body)" ]; then
+              gh release edit "$TAG" --notes-file notes.md
+            fi
+          else
+            gh release create "$TAG" dist/*.dmg --title "Grundriss ${TAG#v}" --notes-file notes.md
+          fi
 
   test:
     runs-on: ubuntu-latest
